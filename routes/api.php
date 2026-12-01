@@ -34,6 +34,7 @@ Route::middleware('guest')->group(function() {
 });
 
 Route::middleware(['auth:sanctum'])->group(function(){
+    Route::post('/ustawienia/haslo', [UserController::class, 'ustawieniaHaslo']);
     Route::post('/logout', [LoginController::class, 'destroy']);
     Route::get('/mojedane', [UserController::class, 'mojedane']);
     Route::post('/mojedane/avatar', [UserController::class, 'aktualizujAvatar']);

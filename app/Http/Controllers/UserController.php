@@ -67,7 +67,11 @@ class UserController extends Controller
         $user->update([
             'password' => Hash::make($request->input('new_password')),
         ]);
-
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => 'Hasło zostało zmienione.',
+            ]);
+        }
         return redirect()->back()->with('status', 'Hasło zostało zmienione.');
     }
 

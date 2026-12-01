@@ -90,6 +90,15 @@ class StudentController extends Controller
         $zadanie = $student->zadanie()->with(['kurs.przedmiot', 'kurs.prowadzacy.user'])->withPivot('status')->orderBy('Zadanie_idZadanie', 'desc')->first();
         $powiadomienie = $user->komunikat()->where('czyOgloszenie', 0)->orderBy('idKomunikat', 'desc')->first();
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'kursy' => $listakursow,
+                'powiadomienie' => $powiadomienie,
+                'wszystkiekursy' => $listawszystkichkursow,
+                'zadanie' => $zadanie,
+            ]);
+        }
+
         return Inertia::render('Student/StronaGlowna', [
             'kursy' => $listakursow,
             'powiadomienie' => $powiadomienie,
