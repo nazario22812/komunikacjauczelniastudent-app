@@ -19,21 +19,29 @@ class Zadanie extends Model
         'kurs_idkurs'
     ];
 
-    public function ocena(){
+    public function ocena()
+    {
         return $this->hasOne(Ocena::class, 'Zadanie_idZadanie', 'idZadanie');
     }
-    
 
-    public function student(){
-        return $this->belongsToMany(Student::class, 'student_has_zadanie',  'Student_idStudent','Zadanie_idZadanie',)->withPivot('status');
+
+    public function student()
+    {
+        return $this->belongsToMany(
+            Student::class,
+            'student_has_zadanie',
+            'Zadanie_idZadanie',
+            'Student_idStudent'
+        )->withPivot('status');
     }
 
-    public function kurs(){
+    public function kurs()
+    {
         return $this->belongsTo(Kurs::class, 'kurs_idkurs', 'idkurs');
     }
 
-    public function plik(){
+    public function plik()
+    {
         return $this->hasMany(Plik::class, 'Zadanie_idZadanie', 'idZadanie');
     }
-
 }

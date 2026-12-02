@@ -35,8 +35,15 @@ class InputValidationTest extends TestCase
 
     public function test_avatar_rejects_files_over_two_megabytes(): void
     {
+        $file = UploadedFile::fake()->createWithContent(
+            'big.png',
+            base64_decode(
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII='
+            ) . str_repeat("\0", 2049 * 1024)
+        );
+
         $this->post('/mojedane/avatar', [
-            'avatar' => UploadedFile::fake()->image('big.jpg')->size(2049),
+            'avatar' => $file,
         ])->assertSessionHasErrors(['avatar']);
     }
 
@@ -48,7 +55,8 @@ class InputValidationTest extends TestCase
     public function test_petition_rejects_subject_longer_than_255(): void
     {
         $this->post('/student/zlozpodanie', [
-            'temat' => str_repeat('x', 256), 'tresc' => 'Poprawna treść',
+            'temat' => str_repeat('x', 256),
+            'tresc' => 'Poprawna treść',
         ])->assertSessionHasErrors(['temat']);
     }
 
@@ -60,14 +68,17 @@ class InputValidationTest extends TestCase
     public function test_survey_requires_valid_url(): void
     {
         $this->post('/dziekanat/ankiety', [
-            'temat' => 'Ankieta', 'opis' => 'Badanie', 'link' => 'niewlasciwy-url',
+            'temat' => 'Ankieta',
+            'opis' => 'Badanie',
+            'link' => 'niewlasciwy-url',
         ])->assertSessionHasErrors(['link']);
     }
 
     public function test_survey_requires_subject(): void
     {
         $this->post('/dziekanat/ankiety', [
-            'opis' => 'Badanie', 'link' => 'https://example.com',
+            'opis' => 'Badanie',
+            'link' => 'https://example.com',
         ])->assertSessionHasErrors(['temat']);
     }
 
@@ -79,7 +90,8 @@ class InputValidationTest extends TestCase
     public function test_petition_decision_rejects_unknown_status(): void
     {
         $this->post('/dziekanat/szczegolypodania/1', [
-            'selected_status' => 'Nieznany', 'odpowiedz' => 'Odpowiedz',
+            'selected_status' => 'Nieznany',
+            'odpowiedz' => 'Odpowiedz',
         ])->assertSessionHasErrors(['selected_status']);
     }
 

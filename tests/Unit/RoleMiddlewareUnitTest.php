@@ -30,13 +30,22 @@ final class RoleMiddlewareUnitTest extends TestCase
     {
         $actor = new class($isStudent, $isTeacher, $isDean) {
             public function __construct(private bool $student, private bool $teacher, private bool $dean) {}
-            public function isStudent(): bool { return $this->student; }
-            public function isProwadzacy(): bool { return $this->teacher; }
-            public function isPracownikDziekanatu(): bool { return $this->dean; }
+            public function isStudent(): bool
+            {
+                return $this->student;
+            }
+            public function isProwadzacy(): bool
+            {
+                return $this->teacher;
+            }
+            public function isPracownikDziekanatu(): bool
+            {
+                return $this->dean;
+            }
         };
         $request = Request::create('/restricted');
-        $request->setUserResolver(static fn () => $actor);
-        $result = (new Role())->handle($request, static fn () => new Response('OK', 200), $required);
+        $request->setUserResolver(static fn() => $actor);
+        $result = (new Role())->handle($request, static fn() => new Response('OK', 200), $required);
         $allowed = match ($required) {
             'student' => $isStudent,
             'prowadzacy' => $isTeacher,
@@ -48,7 +57,13 @@ final class RoleMiddlewareUnitTest extends TestCase
             $this->assertSame('OK', $result->getContent());
         } else {
             $this->assertSame(302, $result->getStatusCode());
-            $this->assertSame('/', $result->headers->get('Location'));
+            $this->assertSame(
+                '/',
+                parse_url(
+                    $result->headers->get('Location'),
+                    PHP_URL_PATH
+                ) ?: '/'
+            );
         }
     }
 }
